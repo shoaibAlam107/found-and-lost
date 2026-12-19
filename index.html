@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="icon" type="image/webp" href="logo.webp" />
+  <title> Rangpur Engineering College - Lost & Found</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --bg-color: #f8fafc;
+      --text-main: #0f172a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: var(--bg-color); color: var(--text-main); padding-bottom: 50px; }
+
+    /* Navbar */
+    nav {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%);
+      color: #fff;
+      padding: 20px 8%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);
+      position: sticky; top: 0; z-index: 10;
+    }
+    nav h1 { font-size: 25px; font-weight: 700; letter-spacing: -0.5px; }
+    .btn-primary {
+      background: #f59e0b; color: #000; border: none;
+      padding: 11px 20px; border-radius: 8px; cursor: pointer;
+      font-weight: 700; transition: 0.3s; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .btn-primary:hover { background: #d97706; transform: translateY(-1px); }
+
+    /* Main Container */
+    .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+
+    /* Controls (Search & Filter) */
+    .controls {
+      background: #fff; padding: 20px; border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      display: flex; flex-wrap: wrap; gap: 12px;
+      margin-bottom: 30px; align-items: center;
+    }
+    .controls input, .controls select {
+      padding: 12px 14px; border: 1px solid #cbd5e1;
+      border-radius: 8px; font-size: 14px; background: #fff;
+    }
+    .controls input { flex: 1; min-width: 220px; }
+    .tabs { display: flex; gap: 8px; }
+    .tab-btn {
+      padding: 10px 18px; border: 1px solid #cbd5e1; background: #f8fafc;
+      border-radius: 8px; cursor: pointer; font-weight: 600; color: #475569;
+      transition: 0.2s;
+    }
+    .tab-btn:hover { background: #e2e8f0; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 22px;
+    }
+    .card {
+      background: #fff; border-radius: 14px; padding: 22px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+      display: flex; flex-direction: column; justify-content: space-between;
+      border-top: 5px solid transparent;
+      transition: transform 0.2s;
+    }
+    .card:hover { transform: translateY(-3px); }
+    .card.type-lost { border-top-color: #ef4444; }
+    .card.type-found { border-top-color: #10b981; }
+
+    .badges { display: flex; justify-content: space-between; margin-bottom: 12px; }
+    .badge {
+      padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase;
+    }
+    .badge-lost { background: #fee2e2; color: #dc2626; }
+    .badge-found { background: #dcfce7; color: #059669; }
+    .badge-cat { background: #e0e7ff; color: #4338ca; }
+    .card h3 { font-size: 18px; margin-bottom: 8px; color: #1e293b; }
+    .card p { font-size: 14px; color: #475569; margin-bottom: 14px; line-height: 1.5; }
+    .meta { font-size: 13px; color: #64748b; margin-bottom: 18px; line-height: 1.8; }
+    .status-btn {
+      width: 100%; padding: 10px; border: none; border-radius: 8px;
+      cursor: pointer; font-weight: 600; font-size: 13px; transition: 0.2s;
+    }
+    .status-open { background: #e2e8f0; color: #334155; }
+    .status-open:hover { background: #cbd5e1; }
+    .status-claimed { background: #059669; color: #fff; }
+
+    /* Modal Form */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      justify-content: center; align-items: center; z-index: 100; padding: 15px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 500px;
+      border-radius: 14px; padding: 26px; box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+    }
+    .close-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: #64748b; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;
+    }
+    .form-row { display: flex; gap: 12px; }
+    .form-row .form-group { flex: 1; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+    .btn-cancel {
+      background: #f1f5f9; color: #475569; border: none;
+      padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: 600;
+    }
+
+    footer { text-align: center; margin-top: 60px; font-size: 14px; color: #64748b; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav>
+    <h1> <img src="logo.webp" alt="College logo" style="height: 30px; text-align: inline;">
+      Rangpur Engineering College — Lost & Found</h1>
+    <button class="btn-primary" onclick="openModal()">+ Report Item</button>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container">
+    <!-- Search & Filter Bar -->
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="Search by item name, location, or tag..." oninput="renderItems()">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="setFilter('all', this)">All</button>
+        <button class="tab-btn" onclick="setFilter('lost', this)">Lost</button>
+        <button class="tab-btn" onclick="setFilter('found', this)">Found</button>
+      </div>
+      <select id="categoryFilter" onchange="renderItems()">
+        <option value="all">All Categories</option>
+        <option value="ID Card">ID Card</option>
+        <option value="Engineering Book">Engineering Book</option>
+        <option value="Electronics">Electronics</option>
+        <option value="Scientific Calculator">Scientific Calculator</option>
+        <option value="Wallet & Keys">Wallet & Keys</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <!-- Items Grid -->
+    <div class="grid" id="itemsGrid"></div>
+  </div>
+
+  <!-- Add Item Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Report an Item</h2>
+        <button class="close-btn" onclick="closeModal()">&times;</button>
+      </div>
+      <form id="itemForm" onsubmit="addItem(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Type</label>
+            <select id="itemType" required>
+              <option value="lost">Lost</option>
+              <option value="found">Found</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="itemCategory" required>
+              <option value="ID Card">ID Card</option>
+              <option value="Engineering Book">Engineering Book</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Scientific Calculator">Scientific Calculator</option>
+              <option value="Wallet & Keys">Wallet & Keys</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Item Title</label>
+          <input type="text" id="itemTitle" placeholder="e.g. Higher Engineering Mathematics Book" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Location</label>
+            <input type="text" id="itemLocation" placeholder="e.g. Central Library" required>
+          </div>
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="itemDate" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Contact Info</label>
+          <input type="text" id="itemContact" placeholder="Phone number or name" required>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="itemDesc" rows="3" placeholder="Additional details to verify ownership..." required></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn-primary">Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <p>Rangpur Engineering College Campus Portal — Developed by Md.Soyeb Alam,Department of Information and Communication Engineering
+    </p>
+  </footer>
+
+  <script>
+    const defaultItems = [
+      {
+        id: 1, type: 'lost', category: 'ID Card',
+        title: 'Student ID Card (CSE Dept)',
+        location: 'Academic Building 2nd Floor',
+        date: '2026-12-14',
+        contact: '01711-001234',
+        desc: 'Lost my official student ID card near the main staircase.',
+        claimed: false
+      },
+      {
+        id: 2, type: 'found', category: 'Engineering Book',
+        title: 'Electrical Circuit Analysis - Hayt',
+        location: 'EEE Department Reading Room',
+        date: '2026-12-15',
+        contact: '01811-998877',
+        desc: 'Found a hardcopy of Electrical Circuit Analysis on the table.',
+        claimed: false
+      },
+      {
+        id: 3, type: 'lost', category: 'Scientific Calculator',
+        title: 'Casio fx-991EX ClassWiz',
+        location: 'Mechanical Engineering Lab',
+        date: '2026-12-16',
+        contact: '01911-554433',
+        desc: 'Left my black Casio calculator on the lab testing bench.',
+        claimed: false
+      },
+      {
+        id: 4, type: 'found', category: 'Engineering Book',
+        title: 'Engineering Mathematics by Grewal',
+        location: 'Central Library',
+        date: '2026-12-15',
+        contact: '01511-223344',
+        desc: 'Found a mathematics textbook with a yellow bookmark inside.',
+        claimed: false
+      },
+      {
+        id: 5, type: 'lost', category: 'Electronics',
+        title: 'Wireless Bluetooth Earbuds',
+        location: 'Campus Canteen Area',
+        date: '2026-12-16',
+        contact: '01611-667788',
+        desc: 'White charging case containing earbuds dropped near the canteen entrance.',
+        claimed: false
+      },
+      {
+        id: 6, type: 'found', category: 'Wallet & Keys',
+        title: 'Bike Key & Leather Pouch',
+        location: 'Parking Zone A',
+        date: '2026-12-16',
+        contact: '01711-332211',
+        desc: 'Found a bike key attached to a small black pouch.',
+        claimed: true
+      }
+    ];
+
+    let items = JSON.parse(localStorage.getItem('rec_lost_found')) || defaultItems;
+    let currentFilter = 'all';
+
+    function saveData() {
+      localStorage.setItem('rec_lost_found', JSON.stringify(items));
+    }
+
+    function openModal() {
+      document.getElementById('modalOverlay').classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('show');
+      document.getElementById('itemForm').reset();
+    }
+
+    function setFilter(type, btn) {
+      currentFilter = type;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderItems();
+    }
+
+    function addItem(e) {
+      e.preventDefault();
+      const newItem = {
+        id: Date.now(),
+        type: document.getElementById('itemType').value,
+        category: document.getElementById('itemCategory').value,
+        title: document.getElementById('itemTitle').value,
+        location: document.getElementById('itemLocation').value,
+        date: document.getElementById('itemDate').value,
+        contact: document.getElementById('itemContact').value,
+        desc: document.getElementById('itemDesc').value,
+        claimed: false
+      };
+      items.unshift(newItem);
+      saveData();
+      renderItems();
+      closeModal();
+    }
+
+    function toggleStatus(id) {
+      items = items.map(item => item.id === id ? { ...item, claimed: !item.claimed } : item);
+      saveData();
+      renderItems();
+    }
+
+    function renderItems() {
+      const grid = document.getElementById('itemsGrid');
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const category = document.getElementById('categoryFilter').value;
+
+      const filtered = items.filter(item => {
+        const matchType = currentFilter === 'all' || item.type === currentFilter;
+        const matchCat = category === 'all' || item.category === category;
+        const matchSearch =
+          item.title.toLowerCase().includes(search) ||
+          item.location.toLowerCase().includes(search) ||
+          item.desc.toLowerCase().includes(search);
+        return matchType && matchCat && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<p style="color:#64748b; grid-column: 1/-1; text-align: center; padding: 40px;">No items found matching your filter.</p>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="card type-${item.type}">
+          <div>
+            <div class="badges">
+              <span class="badge ${item.type === 'lost' ? 'badge-lost' : 'badge-found'}">${item.type}</span>
+              <span class="badge badge-cat">${item.category}</span>
+            </div>
+            <h3>${item.title}</h3>
+            <p>${item.desc}</p>
+            <div class="meta">
+              <div>📍 <strong>Location:</strong> ${item.location}</div>
+              <div>📅 <strong>Date:</strong> ${item.date}</div>
+              <div>📞 <strong>Contact:</strong> ${item.contact}</div>
+            </div>
+          </div>
+          <button class="status-btn ${item.claimed ? 'status-claimed' : 'status-open'}" onclick="toggleStatus(${item.id})">
+            ${item.claimed ? '✔ Claimed / Resolved' : 'Open (Click if returned)'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    renderItems();
+  </script>
+</body>
+</html>
